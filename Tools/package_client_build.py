@@ -9,7 +9,7 @@ import sys
 import zipfile
 import argparse
 import glob
-from enum import StrEnum
+from enum import Enum, auto
 
 from typing import List, Optional
 
@@ -39,11 +39,11 @@ TARGET_OS_MACOS = "MacOS"
 TARGET_OS_LINUX = "Linux"
 TARGET_OS_FREEBSD = "FreeBSD"
 
-class TargetOS(StrEnum):
-    Windows = "Windows"
-    MacOS = "MacOS"
-    Linux = "Linux"
-    FreeBSD = "FreeBSD"
+class TargetOS(Enum):
+    Windows = auto()
+    MacOS = auto()
+    Linux = auto()
+    FreeBSD = auto()
 
 RID_WIN_X64 = f"{PLATFORM_WIN}-x64"
 RID_WIN_ARM64 = f"{PLATFORM_WIN}-arm64"
@@ -54,7 +54,7 @@ RID_OSX_ARM64 = f"{PLATFORM_OSX}-arm64"
 RID_FREEBSD_X64 = f"{PLATFORM_FREEBSD}-x64"
 RID_FREEBSD_ARM64 = f"{PLATFORM_FREEBSD}-arm64"
 
-DEFAULT_RIDS = [RID_WIN_X64, RID_LINUX_X64, RID_OSX_X64, RID_FREEBSD_X64]
+DEFAULT_RIDS = [RID_WIN_X64, RID_WIN_ARM64, RID_LINUX_X64, RID_LINUX_ARM64, RID_OSX_X64, RID_OSX_ARM64]
 ALL_RIDS = [RID_WIN_X64, RID_WIN_ARM64, RID_LINUX_X64, RID_LINUX_ARM64, RID_OSX_X64, RID_OSX_ARM64, RID_FREEBSD_X64, RID_FREEBSD_ARM64]
 
 IGNORED_RESOURCES = {
@@ -80,12 +80,7 @@ IGNORED_FILES_WINDOWS = {
     "libEGL.dll",
     "swnfd.dll",
     "zstd.dll",
-    "zstd.pdb",
-    "libsodium.dll",
-    "zlib1.dll",
-    "SDL3.dll",
-    "OpenAL32.dll",
-    "libfluidsynth-3.dll"
+    "libsodium.dll"
 }
 
 IGNORED_FILES_MACOS = {
@@ -96,10 +91,6 @@ IGNORED_FILES_MACOS = {
     "libswnfd.dylib",
     "zstd.dylib",
     "libsodium.dylib",
-    "libopenal.1.dylib",
-    "libSDL3.0.dylib",
-    "libfluidsynth.3.dylib",
-    "libzstd.1.dylib"
 }
 
 IGNORED_FILES_LINUX = {
@@ -109,11 +100,7 @@ IGNORED_FILES_LINUX = {
     "Robust.Client",
     "libswnfd.so",
     "zstd.so",
-    "libsodium.so",
-    "libopenal.so.1",
-    "libSDL3.so.0",
-    "libfluidsynth.so.3",
-    "libzstd.so.1"
+    "libsodium.so"
 }
 
 def main() -> None:
@@ -220,7 +207,7 @@ def build_linux_like(rid: str, target_os: TargetOS, skip_build: bool) -> None:
 
     client_zip = zipfile.ZipFile(
         p("release", "Robust.Client_%s.zip" % rid), "w",
-        compression=zipfile.ZIP_DEFLATED, strict_timestamps=False)
+        compression=zipfile.ZIP_DEFLATED)
 
     copy_dir_into_zip(p("bin", "Client", rid, "publish"), "", client_zip, IGNORED_FILES_LINUX)
     copy_resources("Resources", client_zip)
@@ -235,8 +222,7 @@ def publish_client(runtime: str, target_os: TargetOS) -> None:
         "--no-self-contained",
         "-c", "Release",
         f"/p:TargetOS={target_os}",
-        "/p:FullRelease=True",
-        "/p:UseAppHost=False"
+        "/p:FullRelease=True"
     ]
 
     subprocess.run(base + ["Robust.Client/Robust.Client.csproj"], check=True)
