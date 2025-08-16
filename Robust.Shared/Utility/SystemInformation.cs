@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel;
-using System.IO;
 using System.Management;
 using System.Runtime.InteropServices;
 using System.Runtime.Intrinsics.Arm;
@@ -36,12 +35,6 @@ internal static class SystemInformation
         else if (OperatingSystem.IsWindows())
         {
             var name = GetProcessorModelWindows();
-            if (name != null)
-                return name;
-        }
-        else if (OperatingSystem.IsLinux())
-        {
-            var name = GetProcessorModelLinux();
             if (name != null)
                 return name;
         }
@@ -119,22 +112,6 @@ internal static class SystemInformation
         return null;
     }
 
-    private static string? GetProcessorModelLinux()
-    {
-        using var sr = new StreamReader("/proc/cpuinfo");
-        while (sr.ReadLine() is { } line)
-        {
-            var entry = line.Split(':', 2);
-            if (entry.Length != 2)
-                continue;
-
-            var key = entry[0].Trim();
-            if (key == "model name")
-                return entry[1].Trim();
-        }
-
-        return null;
-    }
     public static List<string> GetIntrinsics()
     {
         var options = new List<string>();
@@ -181,18 +158,6 @@ internal static class SystemInformation
 
         if (Avx512Vbmi.VL.IsSupported)
             options.Add(nameof(Avx512Vbmi) + ".VL");
-
-        if (Avx10v1.IsSupported)
-            options.Add(nameof(Avx10v1));
-
-        if (Avx10v1.V512.IsSupported)
-            options.Add(nameof(Avx10v1) + ".V512");
-
-        if (Avx10v2.IsSupported)
-            options.Add(nameof(Avx10v2));
-
-        if (Avx10v2.V512.IsSupported)
-            options.Add(nameof(Avx10v2) + ".V512");
 
         if (Bmi1.IsSupported)
             options.Add(nameof(Bmi1));
