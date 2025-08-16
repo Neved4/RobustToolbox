@@ -46,6 +46,8 @@ internal static class SystemInformation
                 return name;
         }
 
+        // TODO: ask OS as fallback for when x86 CPUID isn't available on Linux.
+
         return "Unknown processor model";
     }
 
@@ -133,7 +135,6 @@ internal static class SystemInformation
 
         return null;
     }
-
     public static List<string> GetIntrinsics()
     {
         var options = new List<string>();
