@@ -9,7 +9,7 @@ import sys
 import zipfile
 import argparse
 import glob
-from enum import Enum, auto
+from enum import StrEnum
 
 from typing import List, Optional
 
@@ -39,11 +39,11 @@ TARGET_OS_MACOS = "MacOS"
 TARGET_OS_LINUX = "Linux"
 TARGET_OS_FREEBSD = "FreeBSD"
 
-class TargetOS(Enum):
-    Windows = auto()
-    MacOS = auto()
-    Linux = auto()
-    FreeBSD = auto()
+class TargetOS(StrEnum):
+    Windows = "Windows"
+    MacOS = "MacOS"
+    Linux = "Linux"
+    FreeBSD = "FreeBSD"
 
 RID_WIN_X64 = f"{PLATFORM_WIN}-x64"
 RID_WIN_ARM64 = f"{PLATFORM_WIN}-arm64"
@@ -54,7 +54,7 @@ RID_OSX_ARM64 = f"{PLATFORM_OSX}-arm64"
 RID_FREEBSD_X64 = f"{PLATFORM_FREEBSD}-x64"
 RID_FREEBSD_ARM64 = f"{PLATFORM_FREEBSD}-arm64"
 
-DEFAULT_RIDS = [RID_WIN_X64, RID_WIN_ARM64, RID_LINUX_X64, RID_LINUX_ARM64, RID_OSX_X64, RID_OSX_ARM64]
+DEFAULT_RIDS = [RID_WIN_X64, RID_LINUX_X64, RID_OSX_X64, RID_FREEBSD_X64]
 ALL_RIDS = [RID_WIN_X64, RID_WIN_ARM64, RID_LINUX_X64, RID_LINUX_ARM64, RID_OSX_X64, RID_OSX_ARM64, RID_FREEBSD_X64, RID_FREEBSD_ARM64]
 
 IGNORED_RESOURCES = {
